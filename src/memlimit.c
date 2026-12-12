@@ -82,7 +82,10 @@ static int maxsize_lua(lua_State *L) {
 
 static void *alloc_lua(void *ud, void *ptr, size_t osize, size_t nsize) {
     memlimit_t *m = (memlimit_t *)ud;
-    size_t newused = m->used - osize;
+    // Lua 5.2 and later pass the type of the new object in osize when ptr is
+    // NULL, so only a non-NULL ptr has an old size to release.
+    size_t oldsize = ptr ? osize : 0;
+    size_t newused = m->used - oldsize;
 
     // set 0 if underflow
     if (newused > m->used) {
